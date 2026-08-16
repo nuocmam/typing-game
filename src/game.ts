@@ -2,6 +2,7 @@ import { generateWords } from './words.js';
 import { computeStats } from './stats.js';
 
 const WORD_COUNT = 25;
+const WARMUP_MS = 1000;
 
 interface GameElements {
   words: HTMLElement;
@@ -38,6 +39,7 @@ export class TypingGame {
     this.el.result.textContent = '';
     this.el.wpm.textContent = '0';
     this.el.accuracy.textContent = '100';
+    this.el.progress.textContent = '0';
     this.render();
     this.el.input.focus();
   }
@@ -63,7 +65,10 @@ export class TypingGame {
 
   private updateLiveStats(): void {
     const stats = this.currentStats();
-    this.el.wpm.textContent = String(stats.wpm);
+    const elapsed = this.startedAt === null ? 0 : performance.now() - this.startedAt;
+    // WPM is unstable for the first fraction of a second (dividing correct chars
+    // by a near-zero interval), so only show it once enough time has passed.
+    this.el.wpm.textContent = elapsed >= WARMUP_MS ? String(stats.wpm) : '0';
     this.el.accuracy.textContent = String(stats.accuracy);
     const typedLen = Math.min(this.el.input.value.length, this.target.length);
     const pct = Math.round((typedLen / this.target.length) * 100);

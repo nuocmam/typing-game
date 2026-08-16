@@ -72,4 +72,18 @@ describe('TypingGame', () => {
     expect(els.input.disabled).toBe(true);
     expect(els.progress.textContent).toBe('100');
   });
+
+  it('resets all stats when starting a new test', () => {
+    const game = new TypingGame(els);
+    game.reset(7);
+    const target = els.words.textContent ?? '';
+    type(els.input, target);
+    expect(els.progress.textContent).toBe('100');
+    game.reset(8);
+    expect(els.wpm.textContent).toBe('0');
+    expect(els.accuracy.textContent).toBe('100');
+    expect(els.progress.textContent).toBe('0');
+    expect(els.result.textContent).toBe('');
+    expect(els.input.disabled).toBe(false);
+  });
 });
